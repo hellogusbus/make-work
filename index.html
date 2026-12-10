@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Make Work</title>
-<meta name="claude:search" content="A one-page landing site for Make Work, a suite of free tools for artists and creators. A bold red hero with the tagline framed by two corner brackets, cards for the Tour, Record and Money tools, and a black footer. Swiss, minimal, poster-like product homepage.">
+<meta name="claude:search" content="A one-page landing site for Make Work, a suite of free tools for artists and creators. A bold red hero with the tagline framed by two corner brackets, a mission statement, cards for the Tour, Record and Money tools, and a black footer. Swiss, minimal, poster-like product homepage.">
 <meta name="description" content="Make Work: free tools for the business and admin side of creative work. Empowering artists to pursue their art with confidence.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='20' fill='%23E4002B'/%3E%3Cpolyline points='58,24 24,24 24,58' fill='none' stroke='%23111' stroke-width='14'/%3E%3Cpolyline points='42,76 76,76 76,42' fill='none' stroke='%23F4F2EE' stroke-width='14'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -14,7 +14,7 @@
 /* VOICE: Swiss, plain-spoken, confident. IDEA: a printed poster for the suite.
    PICTURE: the Frame mark, two brackets closing around the tagline.
    COLOUR and TYPE: signal red field, black ink, paper white; Inter Tight 700/400.
-   LAYOUT: red hero band, grid of tool cards on paper, black footer. */
+   LAYOUT: red hero band, white mission band, grid of tool cards on paper, black footer. */
 :root{color-scheme:light;--red:#E4002B;--ink:#111111;--paper:#F4F2EE;--white:#FFFFFF;--muted:#555555;--body:#3A3A3A;--blue:#2340E8;--amber:#FFB000}
 *{box-sizing:border-box;min-width:0}
 html{scroll-behavior:smooth;scroll-padding-top:24px}
@@ -74,6 +74,33 @@ h1{margin:0;font-size:clamp(40px,7.4vw,96px);line-height:.98;font-weight:700;let
 </div>
 </header>
 
+<main>
+<style>
+.mission{background:var(--white);padding-block:clamp(64px,9vw,112px)}
+.mission .wrap{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:clamp(32px,6vw,80px);align-items:start}
+.mission .label{display:block;font-size:13px;font-weight:600;color:var(--muted);border-top:3px solid var(--ink);padding-top:20px;margin-bottom:24px}
+.mission h2{font-size:clamp(34px,4.6vw,56px);line-height:1.02;letter-spacing:-.04em;text-wrap:balance}
+.mission .copy{display:flex;flex-direction:column;gap:20px;padding-top:clamp(0px,4vw,60px)}
+.mission .copy p{margin:0;font-size:clamp(17px,1.5vw,19px);line-height:1.6;color:var(--body);max-width:60ch}
+.mission .bridge{--w:6px;--c:var(--red);align-self:flex-start;padding:18px 24px;margin-block:12px}
+.mission .bridge p{font-size:clamp(22px,2.2vw,28px);line-height:1.2;font-weight:700;letter-spacing:-.03em;color:var(--ink)}
+@media(max-width:860px){.mission .wrap{grid-template-columns:minmax(0,1fr)}.mission .copy{padding-top:0}}
+</style>
+<section class="mission" aria-labelledby="mission-h">
+<div class="wrap">
+<div>
+<span class="label">Our mission</span>
+<h2 id="mission-h">Making creative work happen should be easier.</h2>
+</div>
+<div class="copy">
+<p>Independent artists are expected to be much more than artists. Alongside creating, they're managing finances, marketing, funding, production and logistics.</p>
+<p>Too often, great creative work is held back by the complexity of everything behind the scenes.</p>
+<div class="frame bridge"><p>MAKE WORK exists to bridge that gap.</p></div>
+<p>We're building practical digital tools that make the business of creative work easier to navigate, helping artists plan with confidence and bring their ideas to life.</p>
+</div>
+</div>
+</section>
+
 <style>
 .tools{padding-block:clamp(64px,9vw,104px)}
 .head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:12px;border-top:3px solid var(--ink);padding-top:20px;margin-bottom:40px}
@@ -88,7 +115,6 @@ h2{margin:0;font-size:clamp(32px,4vw,44px);line-height:1.05;font-weight:700;lett
 .card p{margin:0;font-size:16px;line-height:1.55;color:var(--body)}
 .card .more{margin-top:auto;display:inline-flex;align-items:center;min-height:44px;font-weight:600;text-underline-offset:4px}
 </style>
-<main>
 <section class="tools wrap" id="tools" aria-labelledby="tools-h">
 <div class="head">
 <h2 id="tools-h">The tools</h2>
