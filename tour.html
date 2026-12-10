@@ -1,0 +1,596 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tour Budget Builder</title>
+<meta name="claude:search" content="A tour budget calculator for independent musicians. Work through tabs for shows, tickets, crew, accommodation and gear, build a day-by-day tour itinerary with estimated drive and flight times, then see the budget tab and download the budget or itinerary as a PDF to see total tour cost, break-even ticket price and profit at different sell-through levels, plus a funder-ready budget to copy. Styled like a bold printed gig poster in electric blue with pink and yellow.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter+Tight:wght@500&family=Archivo:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE work tool for musicians, money-honest but with gig-poster energy
+   IDEA a riso-printed tour poster: dates down the side, the numbers as the headline act
+   PICTURE live profit lines across sell-through 0 to 100%, one line per ticket price, break-even marked
+   COLOUR electric blue field, white ink, hot pink accent for the chosen price, yellow for the high price; white page below
+   TYPE Anton display + Archivo text
+   LAYOUT laptop: blue band with title, three big figures and chart; inputs in two columns beneath. Phone: title, figures, chart, inputs stacked, slim sticky result */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0b0f22);--ink:light-dark(#10131f,#eef0fb);--soft:light-dark(#5a6078,#a6acc8);--line:light-dark(#dfe2ee,#262c4a);--panel:light-dark(#f3f5fc,#131a36);--blue:light-dark(#1d3fd1,#1a2f9e);--pink:#ff4d8d;--yel:#ffd23f;--lo:#a9bbff}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(24px,3.5vw,52px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.top{background:var(--blue);color:#fff}
+h1,h2,.big{font-family:Anton,Impact,sans-serif;font-weight:400;letter-spacing:.005em;line-height:1.05}
+h1{font-size:clamp(36px,5vw,52px);margin:0}
+h2{font-size:28px;margin:0 0 4px}
+.logo{display:inline-flex;align-items:stretch;gap:clamp(8px,1vw,14px);margin:0;color:#fff;font:500 clamp(32px,4.4vw,48px)/1.02 "Inter Tight",Inter,"Helvetica Neue",Arial,sans-serif;letter-spacing:-.035em}
+.logo svg{width:1.3em;height:2.3em;flex:none;margin-block:-.2em -.06em;overflow:visible}
+.sub{margin:14px 0 0;color:#dfe5ff;max-width:60ch}
+.hgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);gap:28px 40px;margin-top:24px;align-items:stretch}
+.figs{display:grid;gap:18px;align-content:start}
+.fg{border-top:1px solid rgba(255,255,255,.35);padding-top:10px}
+.fg span{display:block;font-size:14px;color:#dfe5ff}
+.big{font-size:clamp(38px,5vw,60px);white-space:nowrap}
+.fg small{display:block;font-size:14px;color:#dfe5ff}
+.neg{color:var(--pink)}.pos{color:var(--yel)}
+.fig{position:relative;min-height:340px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.fig text{font:13px Archivo,sans-serif;fill:#fff;paint-order:stroke;stroke:var(--blue);stroke-width:4px}
+.rate{display:flex;align-items:center;gap:12px;margin-top:10px;font-size:14px;flex-wrap:wrap}
+.rate b{font-size:16px;white-space:nowrap}
+input[type=range]{accent-color:var(--pink);flex:1;min-width:160px;height:44px}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:40px}
+section{margin-bottom:36px}
+.hint{color:var(--soft);font-size:14px;margin:0 0 12px}
+label{font-size:14px;color:var(--soft);display:block}
+input,select{font:16px Archivo,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:9px 10px;width:100%;min-height:44px}
+input:focus,select:focus,button:focus-visible{outline:2px solid var(--pink);outline-offset:1px}
+.g2{display:grid;grid-template-columns:repeat(auto-fit,minmax(9.5em,1fr));gap:12px}
+.row{display:grid;gap:8px;align-items:end;padding:10px 0;border-bottom:1px solid var(--line)}
+.show{grid-template-columns:36px repeat(3,minmax(0,1fr)) 4.6em;grid-template-areas:'g c v v x' 'g d p h n' 'g y y y y'}.grip{grid-area:g;align-self:stretch;width:36px;border:0;padding:0;color:var(--soft);cursor:grab;touch-action:none;display:grid;place-items:center}.grip:hover{color:var(--blue)}.grip svg{width:14px;height:22px;fill:currentColor}.show.drag{background:var(--panel);outline:2px solid var(--pink);border-radius:6px;position:relative;z-index:2}.show.drag .grip{cursor:grabbing}input[aria-invalid=true]{border-color:var(--pink)}.ac{grid-area:c}.av{grid-area:v}.ad{grid-area:d}.ap{grid-area:p}.ah{grid-area:h}.an{grid-area:n}.xx{grid-area:x;justify-self:end;width:44px}.show .day{grid-area:y}
+.mem{grid-template-columns:minmax(0,2fr) 4.5em 6.5em 44px}
+.row .day{font-size:13px;color:var(--soft);height:1.4em}
+button{font:500 15px Archivo,sans-serif;min-height:44px;border-radius:6px;cursor:pointer;border:1px solid var(--blue);background:transparent;color:var(--ink);padding:0 14px}
+button.x{border-color:var(--line);padding:0;font-size:20px;color:var(--soft)}
+button.x:hover{color:var(--pink);border-color:var(--pink)}
+button.go{background:var(--blue);color:#fff;border-color:var(--blue)}
+.btns{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+.tiers{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:8px 0 14px}
+.tiers button{padding:6px 8px;line-height:1.2}
+.tiers button[aria-pressed=true]{background:var(--blue);color:#fff}
+.bars div{display:grid;grid-template-columns:11em minmax(0,1fr) 6.5em;gap:10px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line);font-size:15px}
+.bars i{display:block;height:14px;background:var(--blue);border-radius:2px}
+.bars b,.num{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.bars .tot{font-weight:700;border-bottom:0}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+th:first-child,td:first-child{text-align:left}
+th{font-weight:500;color:var(--soft)}
+td.n{color:var(--pink)}td.p{color:light-dark(#1d3fd1,#ffd23f);font-weight:700}
+.panel{background:var(--panel);border-radius:8px;padding:18px}
+pre{white-space:pre-wrap;font:14px/1.5 ui-monospace,Menlo,monospace;margin:0;overflow-x:auto}
+.note{font-size:13px;color:var(--soft);margin-top:10px}
+.tabbar{position:sticky;top:0;z-index:6;background:var(--bg);border-bottom:1px solid var(--line);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.tabs{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none}
+.tabs button{flex:none;border:0;border-bottom:3px solid transparent;border-radius:0;padding:0 14px;min-height:52px;font-weight:500;color:var(--soft)}
+.tabs button:hover{color:var(--ink)}
+.tabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--pink);font-weight:700}
+.tabs .res{margin-left:auto}
+.panels{display:grid}.panels>[role=tabpanel]{grid-area:1/1;min-width:0}.panels>[role=tabpanel][hidden]{display:block;visibility:hidden;pointer-events:none}
+.narrowp{max-width:820px}
+.h3{font:700 17px Archivo,sans-serif;margin:8px 0 4px}
+.tm{grid-template-columns:repeat(4,minmax(0,1fr))}.tm .tl{grid-column:1/-1;font-size:15px}.tm .tl span{color:var(--soft);margin-left:8px}
+.itin .day{border-top:2px solid var(--ink);padding:12px 0 16px}
+.itin .day.off{border-top-width:1px;padding:10px 0}
+.itin .dh{display:flex;justify-content:space-between;gap:4px 14px;flex-wrap:wrap;align-items:baseline}
+.itin .dh b{font:400 22px/1.1 Anton,Impact,sans-serif;letter-spacing:.01em}
+.itin .off .dh b{font-size:18px;color:var(--soft)}
+.itin .dh span{color:var(--soft);font-size:15px}
+.itin ol{list-style:none;margin:8px 0 0;padding:0}
+.itin li{display:grid;grid-template-columns:4.6em minmax(0,1fr);gap:12px;padding:4px 0}
+.itin time{font-weight:700;font-size:17px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.itin li.w time{color:var(--pink)}
+.itin small{display:block;color:var(--soft);font-size:14px}
+.itin .warn{color:var(--pink);font-weight:500;font-size:14px;margin:6px 0 0}
+.itin .dn{color:var(--soft);font-size:14px;margin:6px 0 0}
+@media(max-width:600px){.tm{grid-template-columns:repeat(2,minmax(0,1fr))}}
+[role=tabpanel] .cols{gap:40px}
+@media(min-width:980px){.show{grid-template-columns:36px minmax(0,1.2fr) minmax(0,1.7fr) minmax(0,1.1fr) minmax(0,.8fr) minmax(0,.8fr) 4.6em 44px;grid-template-areas:'g c v d p h n x' 'g y y y y y y y'}}
+@media(max-width:600px){.tabs .res{margin-left:0}.mem{grid-template-columns:minmax(0,1fr) minmax(0,1fr) 44px}.mem>div:first-child{grid-column:1/3}.mem button{grid-row:1;grid-column:3}}
+@media(max-width:900px){.hgrid{grid-template-columns:minmax(0,1fr)}.figs{grid-template-columns:repeat(3,minmax(0,1fr))}.cols{grid-template-columns:minmax(0,1fr);gap:0}}
+@media(max-width:700px){.show{grid-template-columns:32px repeat(3,minmax(0,1fr));grid-template-areas:'g c c x' 'g v v v' 'g d d d' 'g p h n' 'g y y y'}.grip{width:32px}}
+@media(max-width:600px){.figs{grid-template-columns:minmax(0,1fr);gap:10px}.fg{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}.big{font-size:34px}.fig{min-height:260px}.tiers{grid-template-columns:repeat(2,minmax(0,1fr))}.bars div{grid-template-columns:8em minmax(0,1fr) 5.5em;font-size:14px}table{font-size:13px}th,td{padding:6px 4px}.sticky{position:sticky;top:0;z-index:5}}
+@media(prefers-reduced-motion:no-preference){.fig path.ln{transition:d .25s}}
+</style>
+</head>
+<body>
+<header class="band top">
+<div class="wrap">
+<h1 class="logo" aria-label="Tour Budget Builder"><span aria-hidden="true">Tour Budget<br>Builder</span><svg viewBox="0 0 40 100" preserveAspectRatio="none" aria-hidden="true"><line x1="38" y1="1" x2="2" y2="99" stroke="var(--pink)" stroke-width="2.6" stroke-linecap="round" vector-effect="non-scaling-stroke"/></svg></h1>
+<p class="sub">Plan the run, see what it really costs, and find the ticket price that pays everyone.</p>
+<div class="hgrid">
+<div class="figs sticky">
+<div class="fg"><span>Total tour cost</span><div class="big" id="fTotal"></div><small id="fTotalSub"></small></div>
+<div class="fg"><span id="fBeLab">Break-even ticket</span><div class="big" id="fBe"></div><small id="fBeSub"></small></div>
+<div class="fg"><span id="fProfLab">Result</span><div class="big" id="fProf"></div><small id="fProfSub"></small></div>
+</div>
+<div>
+<div class="fig"><svg id="chart" role="img" aria-label="Tour profit or loss by percentage of tickets sold, one line per ticket price"></svg></div>
+<div class="rate"><span>Expected sales</span><input type="range" id="rate" min="10" max="100" step="5" aria-label="Expected sales as percentage of capacity"><b id="rateOut"></b></div>
+</div>
+</div>
+</div>
+</header>
+
+<nav class="tabbar" aria-label="Budget sections"><div class="wrap tabs" role="tablist">
+<button role="tab" id="t-shows" aria-controls="shows-tab">Shows</button>
+<button role="tab" id="t-tickets" aria-controls="tickets-tab">Tickets</button>
+<button role="tab" id="t-crew" aria-controls="crew-tab">Crew</button>
+<button role="tab" id="t-stay" aria-controls="stay-tab">Accommodation</button>
+<button role="tab" id="t-gear" aria-controls="gear-tab">Gear and travel</button>
+<button role="tab" id="t-itin" aria-controls="itin-tab">Itinerary</button>
+<button role="tab" id="t-budget" aria-controls="budget-tab" class="res">Budget</button>
+</div></nav>
+<main class="band"><div class="wrap">
+
+<div class="panels">
+<section role="tabpanel" id="shows-tab" aria-labelledby="t-shows">
+<h2>Shows</h2>
+<p class="hint">One row per show, in tour order. Drag the dots to reorder. Pick a known venue to fill its capacity, or type your own.</p>
+<div class="g2 narrowp" style="margin-bottom:6px"><div><label for="artist">Artist or band</label><input id="artist" autocomplete="off"></div><div><label for="tourName">Tour name</label><input id="tourName" autocomplete="off"></div><div><label for="country">Touring in</label><select id="country"><option value="NZ">New Zealand (NZD)</option><option value="UK">United Kingdom (GBP)</option></select></div></div>
+<div id="showList"></div>
+<div class="btns"><button id="addShow">Add show</button><button class="go next" data-to="tickets">Next: tickets</button></div>
+</section>
+
+<section role="tabpanel" id="tickets-tab" aria-labelledby="t-tickets" hidden>
+<h2>Tickets and income</h2>
+<p class="hint">Try three prices. The chart above shows each one across every level of sales.</p>
+<div class="g2 narrowp">
+<div><label for="p0">Low ticket price</label><input id="p0" type="number" min="0" inputmode="decimal"></div>
+<div><label for="p1">Main ticket price</label><input id="p1" type="number" min="0" inputmode="decimal"></div>
+<div><label for="p2">High ticket price</label><input id="p2" type="number" min="0" inputmode="decimal"></div>
+<div><label for="share">Venue and booking fees, % of tickets</label><input id="share" type="number" min="0" max="90" inputmode="decimal"></div>
+<div><label for="merch">Merch profit per attendee</label><input id="merch" type="number" min="0" inputmode="decimal"></div>
+</div>
+<div class="btns"><button class="go next" data-to="crew">Next: crew</button></div>
+</section>
+
+<section role="tabpanel" id="crew-tab" aria-labelledby="t-crew" hidden>
+<h2>Crew on the road</h2>
+<p class="hint">Everyone travelling, with their daily fee. Paid for show days plus travel days.</p>
+<div class="narrowp">
+<div id="team"></div>
+<div class="btns"><button id="addMem">Add role</button></div>
+<div class="g2" style="margin-top:14px">
+<div><label for="travelDays">Travel or off days paid</label><input id="travelDays" type="number" min="0" inputmode="numeric"></div>
+<div><label for="perDiem">Per diem per person per day</label><input id="perDiem" type="number" min="0" inputmode="numeric"></div>
+</div>
+<p class="hint" id="crewSum" style="margin-top:14px"></p>
+</div>
+<div class="btns"><button class="go next" data-to="stay">Next: accommodation</button></div>
+</section>
+
+<section role="tabpanel" id="stay-tab" aria-labelledby="t-stay" hidden>
+<h2>Accommodation</h2>
+<p class="hint">Priced per city and month from typical rates. Rooms are shared, so pick how many to a room.</p>
+<div class="cols">
+<div>
+<div class="tiers" id="tiers"></div>
+<div class="g2">
+<div><label for="perRoom">People per room</label><select id="perRoom"><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option></select></div>
+<div><label for="gift">Thank-you gift per night with friends</label><input id="gift" type="number" min="0" inputmode="numeric"></div>
+</div>
+</div>
+<div class="scroll"><table id="stayT"></table></div>
+</div>
+<div class="btns"><button class="go next" data-to="gear">Next: gear and travel</button></div>
+</section>
+
+<section role="tabpanel" id="gear-tab" aria-labelledby="t-gear" hidden>
+<h2>Gear, travel and promo</h2>
+<div class="g2 narrowp">
+<div><label for="gearHire">Backline and gear hire</label><input id="gearHire" type="number" min="0" inputmode="numeric"></div>
+<div><label for="van">Van hire per day</label><input id="van" type="number" min="0" inputmode="numeric"></div>
+<div><label for="fuel">Fuel and tolls, whole tour</label><input id="fuel" type="number" min="0" inputmode="numeric"></div>
+<div><label for="flights">Flights and ferries</label><input id="flights" type="number" min="0" inputmode="numeric"></div>
+<div><label for="promoShow">Promo per show</label><input id="promoShow" type="number" min="0" inputmode="numeric"></div>
+<div><label for="promoTour">Tour-wide marketing</label><input id="promoTour" type="number" min="0" inputmode="numeric"></div>
+<div><label for="cont">Contingency %</label><input id="cont" type="number" min="0" max="50" inputmode="numeric"></div>
+</div>
+<div class="btns"><button class="go next" data-to="itin">Next: itinerary</button></div>
+</section>
+
+<section role="tabpanel" id="itin-tab" aria-labelledby="t-itin" hidden>
+<h2>Itinerary</h2>
+<p class="hint">Set each show day's times and how you get there. Drive and flight times are estimated from distance, with breaks, ferries and city traffic; type your own hours to override.</p>
+<div class="g2 narrowp" style="margin-bottom:8px"><div><label for="home">Tour leaves from</label><input id="home" list="cities" autocomplete="off"></div></div>
+<div class="cols">
+<div><h3 class="h3">Show days</h3><div id="timeList"></div></div>
+<div><h3 class="h3">Day by day</h3><div id="itin" class="itin"></div>
+<div class="btns"><button class="go" id="pdfItin" hidden>Download itinerary PDF</button><button id="copyItin">Copy itinerary</button><span id="itinNote" class="hint" style="align-self:center;margin:0" aria-live="polite"></span></div></div>
+</div>
+<div class="btns"><button class="go next" data-to="budget">See the budget</button></div>
+</section>
+
+<section role="tabpanel" id="budget-tab" aria-labelledby="t-budget" hidden>
+<div class="cols">
+<div>
+<h2>Where the money goes</h2>
+<p class="hint" id="costHint"></p>
+<div class="bars" id="bars"></div>
+</div>
+<div>
+<h2>Profit by tickets sold</h2>
+<p class="hint">Whole tour, after venue fees, merch included. Your expected sales row is bold.</p>
+<div class="scroll"><table id="scen"></table></div>
+</div>
+</div>
+<h2 style="margin-top:36px">Funding application budget</h2>
+<p class="hint">Income and expenditure laid out the way arts funders such as Creative New Zealand and Arts Council England ask for. Copy it into your application and adjust to their template.</p>
+<div class="panel"><pre id="funder"></pre></div>
+<div class="btns"><button class="go" id="pdf" hidden>Download PDF</button><button id="copy">Copy budget</button><button id="reset">Reset to example</button><span id="copied" class="hint" style="align-self:center;margin:0" aria-live="polite"></span><span id="pdfNote" class="hint" style="align-self:center;margin:0"></span></div>
+</section>
+
+</div>
+
+<p class="note">Example tour shown. Accommodation rates and venue capacities are typical estimates, not live prices; check with venues and booking sites before you apply. Your inputs are saved in this browser.</p>
+</div></main>
+
+<datalist id="cities"></datalist><datalist id="venues"></datalist>
+
+<script>
+{
+const CITY={NZ:{Auckland:190,Wellington:175,Christchurch:160,Hamilton:150,Tauranga:165,Dunedin:145,Napier:150,Nelson:155,Queenstown:240,"Palmerston North":135,"New Plymouth":145,"Whangārei":140},
+UK:{London:165,Edinburgh:135,Brighton:130,Oxford:140,Bristol:120,Manchester:115,Glasgow:105,Birmingham:100,Leeds:100,Liverpool:100,Belfast:100,Newcastle:95,Nottingham:95,Cardiff:95,Sheffield:90}};
+const VEN={NZ:[["Whammy Bar","Auckland",200],["Tuning Fork","Auckland",400],["Powerstation","Auckland",1000],["San Fran","Wellington",400],["Meow","Wellington",150],["Blue Smoke","Christchurch",250],["Loons","Christchurch",150],["The Crown Hotel","Dunedin",150]],
+UK:[["The Lexington","London",200],["Moth Club","London",300],["Night & Day Café","Manchester",250],["King Tut's Wah Wah Hut","Glasgow",300],["Brudenell Social Club","Leeds",400],["The Louisiana","Bristol",140],["Sneaky Pete's","Edinburgh",100]]};
+const TIERS=[["budget","Budget",.6],["mid","Mid-range",1],["comfort","Comfort",1.8],["friends","With friends",0]];
+const RATES=[20,30,40,60,80,100];
+const SAMPLE={home:"Auckland",artist:"Harbour Lights",tourName:"Summer's End tour",country:"NZ",tier:"mid",perRoom:2,gift:60,share:15,merch:5,travelDays:2,perDiem:40,van:180,fuel:650,flights:1400,gear:800,promoShow:250,promoTour:1200,cont:10,rate:60,p0:30,p1:40,p2:55,
+shows:[{city:"Auckland",date:"2027-03-05",venue:"Whammy Bar",cap:200,hire:600,nights:1},{city:"Wellington",date:"2027-03-06",venue:"Meow",cap:150,hire:450,nights:1},{city:"Christchurch",date:"2027-03-12",venue:"Blue Smoke",cap:250,hire:500,nights:2},{city:"Dunedin",date:"2027-03-13",venue:"The Crown Hotel",cap:150,hire:350,nights:1}],
+team:[{role:"Band members",n:4,fee:250},{role:"Sound engineer",n:1,fee:300},{role:"Tour manager",n:1,fee:280},{role:"Merch and driver",n:1,fee:180}]};
+const KEY="tourbudget.v1";
+let S;
+try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+if(!S||!S.shows)S=structuredClone(SAMPLE);
+const SD={loadIn:"16:00",sound:"17:30",doors:"19:30",set:"21:00",setLen:60,curfew:"23:30",mode:"auto",travelH:0};
+const norm=()=>{S=Object.assign({artist:"",tourName:"",home:""},S);S.shows=S.shows.map(x=>Object.assign({},SD,x))};
+norm();
+const $=id=>document.getElementById(id);
+const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const n=v=>{const x=parseFloat(v);return isFinite(x)?x:0};
+const money=(v,d=0)=>new Intl.NumberFormat("en-GB",{style:"currency",currency:S.country==="UK"?"GBP":"NZD",currencyDisplay:"narrowSymbol",maximumFractionDigits:d,minimumFractionDigits:0}).format(v);
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const parseD=s=>{const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(s||"");return m?new Date(+m[1],m[2]-1,+m[3]):null};
+const fmtD=s=>{const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(s||"");return m?`${m[3]}/${m[2]}/${m[1]}`:""};
+const toIso=v=>{const m=/^(\d{1,2})[\/.\-](\d{1,2})[\/.\-](\d{4})$/.exec(v.trim());if(!m)return null;const d=new Date(+m[3],m[2]-1,+m[1]);if(d.getMonth()!==m[2]-1||d.getDate()!==+m[1])return null;return `${m[3]}-${String(m[2]).padStart(2,"0")}-${String(m[1]).padStart(2,"0")}`};
+const dayName=s=>{const d=parseD(s);return d?d.toLocaleDateString("en-GB",{weekday:"short",day:"numeric",month:"short"}):""};
+function season(c,city,m){
+ if(c==="NZ"){if(city==="Queenstown"&&m>=6&&m<=8)return 1.35;return[1.25,1.2,1.05,1,.9,.85,.85,.85,.9,1,1.05,1.2][m-1]}
+ if(city==="Edinburgh"&&m===8)return 2.2;return[.85,.85,.9,1,1.05,1.1,1.2,1.2,1.05,1,.95,1.1][m-1]}
+function calc(){
+ const people=S.team.reduce((a,t)=>a+n(t.n),0),shows=S.shows.length,days=shows+n(S.travelDays);
+ const rooms=Math.ceil(people/Math.max(1,n(S.perRoom)));
+ const tier=TIERS.find(t=>t[0]===S.tier)||TIERS[1];
+ let stay=0,nights=0;const rows=[];
+ for(const s of S.shows){const nt=n(s.nights);nights+=nt;
+  if(tier[0]==="friends"){stay+=n(S.gift)*nt;rows.push([s.city,s.date,nt,n(S.gift),n(S.gift)*nt]);continue}
+  const base=CITY[S.country][s.city]??(S.country==="NZ"?160:115);const d=parseD(s.date);
+  const rt=base*tier[2]*season(S.country,s.city,d?d.getMonth()+1:4);stay+=rt*rooms*nt;rows.push([s.city,s.date,nt,rt,rt*rooms*nt])}
+ const c={
+  "Team fees":S.team.reduce((a,t)=>a+n(t.n)*n(t.fee),0)*days,
+  "Per diems":people*n(S.perDiem)*days,
+  "Accommodation":stay,
+  "Travel":n(S.van)*days+n(S.fuel)+n(S.flights),
+  "Venue hire":S.shows.reduce((a,s)=>a+n(s.hire),0),
+  "Gear hire":n(S.gear),
+  "Marketing":n(S.promoShow)*shows+n(S.promoTour)};
+ const sub=Object.values(c).reduce((a,b)=>a+b,0);c["Contingency"]=sub*n(S.cont)/100;
+ const total=sub+c["Contingency"],cap=S.shows.reduce((a,s)=>a+n(s.cap),0),keep=1-n(S.share)/100;
+ const profit=(p,r)=>Math.round(cap*r/100)*(p*keep+n(S.merch))-total;
+ const be=r=>{const att=Math.round(cap*r/100);return att?Math.max(0,(total/att-n(S.merch))/keep):Infinity};
+ return{c,total,cap,keep,profit,be,people,rooms,days,nights,shows,tier,rows}}
+function renderTimes(){
+ $("timeList").innerHTML=S.shows.map((s,i)=>`<div class="row tm" data-i="${i}">
+ <div class="tl"><b id="tl${i}"></b><span id="td${i}"></span></div>
+ <div><label for="ti${i}">Load in</label><input id="ti${i}" data-k="loadIn" type="time" value="${esc(s.loadIn)}"></div>
+ <div><label for="tk${i}">Soundcheck</label><input id="tk${i}" data-k="sound" type="time" value="${esc(s.sound)}"></div>
+ <div><label for="to${i}">Doors</label><input id="to${i}" data-k="doors" type="time" value="${esc(s.doors)}"></div>
+ <div><label for="ts${i}">Set starts</label><input id="ts${i}" data-k="set" type="time" value="${esc(s.set)}"></div>
+ <div><label for="tz${i}">Set length, min</label><input id="tz${i}" data-k="setLen" type="number" min="0" inputmode="numeric" value="${esc(s.setLen)}"></div>
+ <div><label for="tc${i}">Curfew</label><input id="tc${i}" data-k="curfew" type="time" value="${esc(s.curfew)}"></div>
+ <div><label for="tm${i}">Getting there</label><select id="tm${i}" data-k="mode">${[["auto","Best guess"],["drive","Drive"],["fly","Fly"]].map(o=>`<option value="${o[0]}"${s.mode===o[0]?" selected":""}>${o[1]}</option>`).join("")}</select></div>
+ <div><label for="th${i}">Your travel hours</label><input id="th${i}" data-k="travelH" type="number" min="0" step="0.25" inputmode="decimal" placeholder="Estimate" value="${n(s.travelH)>0?esc(s.travelH):""}"></div>
+ </div>`).join("")}
+function renderShows(){
+ $("showList").innerHTML=S.shows.map((s,i)=>`<div class="row show" data-i="${i}">
+ <button class="grip" data-grip="${i}" aria-label="Move show ${i+1}${s.city?", "+esc(s.city):""}. Drag, or use up and down arrow keys"><svg viewBox="0 0 14 22" aria-hidden="true"><circle cx="4" cy="4" r="2"/><circle cx="10" cy="4" r="2"/><circle cx="4" cy="11" r="2"/><circle cx="10" cy="11" r="2"/><circle cx="4" cy="18" r="2"/><circle cx="10" cy="18" r="2"/></svg></button>
+ <div class="ac"><label for="sc${i}">City</label><input id="sc${i}" data-k="city" list="cities" value="${esc(s.city)}"></div>
+ <div class="ad"><label for="sd${i}">Date</label><input id="sd${i}" data-k="date" inputmode="numeric" placeholder="DD/MM/YYYY" maxlength="10" autocomplete="off" value="${esc(fmtD(s.date))}"></div>
+ <div class="av"><label for="sv${i}">Venue</label><input id="sv${i}" data-k="venue" list="venues" value="${esc(s.venue)}"></div>
+ <div class="ap"><label for="sp${i}">Capacity</label><input id="sp${i}" data-k="cap" type="number" min="0" inputmode="numeric" value="${esc(s.cap)}"></div>
+ <div class="ah"><label for="sh${i}">Venue hire</label><input id="sh${i}" data-k="hire" type="number" min="0" inputmode="numeric" value="${esc(s.hire)}"></div>
+ <div class="an"><label for="sn${i}">Nights</label><input id="sn${i}" data-k="nights" type="number" min="0" inputmode="numeric" value="${esc(s.nights)}"></div>
+ <button class="x xx" data-del="${i}" aria-label="Remove show ${i+1}">×</button>
+ <div class="day">${esc(dayName(s.date))}</div></div>`).join("")}
+function renderTeam(){
+ $("team").innerHTML=S.team.map((t,i)=>`<div class="row mem" data-i="${i}">
+ <div><label for="tr${i}">Role</label><input id="tr${i}" data-k="role" value="${esc(t.role)}"></div>
+ <div><label for="tn${i}">People</label><input id="tn${i}" data-k="n" type="number" min="0" inputmode="numeric" value="${esc(t.n)}"></div>
+ <div><label for="tf${i}">Fee per day</label><input id="tf${i}" data-k="fee" type="number" min="0" inputmode="numeric" value="${esc(t.fee)}"></div>
+ <button class="x" data-del="${i}" aria-label="Remove role ${i+1}">×</button></div>`).join("")}
+function renderLists(){
+ $("cities").innerHTML=Object.keys(CITY[S.country]).map(c=>`<option value="${esc(c)}">`).join("");
+ $("venues").innerHTML=VEN[S.country].map(v=>`<option value="${esc(v[0])}">${esc(v[1])}, about ${v[2]}</option>`).join("");
+ $("tiers").innerHTML=TIERS.map(t=>`<button data-t="${t[0]}" aria-pressed="${S.tier===t[0]}">${t[1]}</button>`).join("")}
+const TEXTF=["country","artist","tourName","home"];
+const FIELDS=["artist","tourName","country","home","perRoom","gift","travelDays","perDiem","van","fuel","flights","gear","promoShow","promoTour","p0","p1","p2","share","merch","cont","rate"];
+const fid=f=>f==="gear"?"gearHire":f;
+function fillFields(){for(const f of FIELDS)$(fid(f)).value=S[f]}
+function draw(){
+ const R=calc(),s=$("chart"),W=s.clientWidth,H=s.clientHeight;if(!W||!H)return;
+ const P=[n(S.p0),n(S.p1),n(S.p2)],cols=["var(--lo)","var(--pink)","var(--yel)"];
+ const narrow=W<520,l=narrow?44:58,r=narrow?54:76,t=14,b=34;
+ const hi=Math.max(1,...P.map(p=>R.profit(p,100))),lo=-R.total;
+ const x=v=>l+(W-l-r)*v/100,y=v=>t+(H-t-b)*(hi-v)/(hi-lo||1);
+ const step=niceStep((hi-lo)/4);let g="";
+ for(let v=Math.ceil(lo/step)*step;v<=hi;v+=step){g+=`<line x1="${l}" x2="${W-r}" y1="${y(v)}" y2="${y(v)}" stroke="rgba(255,255,255,${v===0?.9:.15})" stroke-width="${v===0?1.5:1}"/><text x="${l-8}" y="${y(v)+4}" text-anchor="end">${esc(short(v))}</text>`}
+ for(const v of[0,20,40,60,80,100])if(!narrow||v%40===0||v===100)g+=`<text x="${x(v)}" y="${H-10}" text-anchor="middle">${v}%</text>`;
+ g+=`<line x1="${x(n(S.rate))}" x2="${x(n(S.rate))}" y1="${t}" y2="${H-b}" stroke="#fff" stroke-dasharray="3 4" opacity=".6"/>`;
+ const labs=[];
+ P.forEach((p,i)=>{const d=[];for(let v=0;v<=100;v+=2)d.push(`${x(v).toFixed(1)},${y(R.profit(p,v)).toFixed(1)}`);
+  g+=`<path class="ln" d="M${d.join("L")}" fill="none" stroke="${cols[i]}" stroke-width="${i===1?3.5:2}"/>`;
+  const be=R.total/(R.cap*(p*R.keep+n(S.merch)))*100;
+  if(be>0&&be<=100)g+=`<circle cx="${x(be)}" cy="${y(0)}" r="5" fill="${cols[i]}" stroke="var(--blue)" stroke-width="2"/>`;
+  labs.push([y(R.profit(p,100)),money(p),cols[i]])});
+ labs.sort((a,b)=>a[0]-b[0]);for(let i=1;i<labs.length;i++)if(labs[i][0]-labs[i-1][0]<16)labs[i][0]=labs[i-1][0]+16;
+ for(const L of labs)g+=`<text x="${W-r+8}" y="${L[0]+4}" style="fill:${L[2]}">${esc(L[1])}</text>`;
+ g+=`<text x="${x(2)}" y="${y(0)-8}">Break even</text><text x="${l}" y="${H-b+2}" dy="-6" opacity=".8"></text>`;
+ s.innerHTML=g}
+function niceStep(v){const p=10**Math.floor(Math.log10(Math.max(v,1))),m=v/p;return(m<1.5?1:m<3?2:m<7?5:10)*p}
+function short(v){const a=Math.abs(v),sg=v<0?"−":"";return sg+(a>=1000?money(a/1000).replace(/\.0$/,"")+"k":money(a))}
+const GEO={Auckland:[-36.85,174.76],Wellington:[-41.29,174.78],Christchurch:[-43.53,172.64],Hamilton:[-37.79,175.28],Tauranga:[-37.69,176.17],Dunedin:[-45.87,170.50],Napier:[-39.49,176.91],Nelson:[-41.27,173.28],Queenstown:[-45.03,168.66],"Palmerston North":[-40.35,175.61],"New Plymouth":[-39.06,174.08],"Whangārei":[-35.73,174.32],
+London:[51.507,-.128],Edinburgh:[55.953,-3.189],Brighton:[50.822,-.137],Oxford:[51.752,-1.258],Bristol:[51.455,-2.588],Manchester:[53.481,-2.243],Glasgow:[55.864,-4.252],Birmingham:[52.486,-1.89],Leeds:[53.801,-1.549],Liverpool:[53.408,-2.992],Belfast:[54.597,-5.93],Newcastle:[54.978,-1.618],Nottingham:[52.954,-1.158],Cardiff:[51.481,-3.179],Sheffield:[53.381,-1.47]};
+const BIG=["Auckland","London","Manchester","Birmingham","Glasgow"],SOUTH=["Christchurch","Dunedin","Nelson","Queenstown"],WELL=[-41.29,174.78],PICTON=[-41.29,174.0],CAIRN=[54.97,-5.02];
+const hav=(a,b)=>{const r=Math.PI/180,d1=(b[0]-a[0])*r,d2=(b[1]-a[1])*r,x=Math.sin(d1/2)**2+Math.cos(a[0]*r)*Math.cos(b[0]*r)*Math.sin(d2/2)**2;return 12742*Math.asin(Math.sqrt(x))};
+const hm=h=>{const m=Math.round(h*60);return `${Math.floor(m/60)}h ${String(m%60).padStart(2,"0")}m`};
+const tmin=v=>{const m=/^(\d{1,2}):(\d{2})/.exec(v||"");return m?+m[1]*60+ +m[2]:null};
+const ft=x=>{const y=((x%1440)+1440)%1440;return `${String(Math.floor(y/60)).padStart(2,"0")}:${String(y%60).padStart(2,"0")}`};
+const cityKey=c=>Object.keys(GEO).find(k=>k.toLowerCase()===String(c||"").trim().toLowerCase());
+function leg(from,to,mode,over){
+ if(!from||!to||String(from).trim().toLowerCase()===String(to).trim().toLowerCase())return null;
+ if(n(over)>0)return{mins:Math.round(n(over)*60),desc:`${mode==="fly"?"Fly":"Travel"}, about ${hm(n(over))} (your estimate)`};
+ const fa=cityKey(from),tb=cityKey(to),A=GEO[fa],B=GEO[tb];
+ if(!A||!B)return{mins:null,desc:""};
+ const nz=S.country==="NZ",f=nz?1.35:1.3,sp=nz?75:80;
+ const drive=(p,q)=>{const km=hav(p,q)*f,h=km/sp;return{km,h:h+Math.floor(h/2)*.25}};
+ let d,ferry=0,via="";
+ if(nz&&SOUTH.includes(fa)!==SOUTH.includes(tb)){const s1=SOUTH.includes(fa);const a=drive(A,s1?PICTON:WELL),b=drive(s1?WELL:PICTON,B);d={km:a.km+b.km,h:a.h+b.h};ferry=4.5;via=" and Cook Strait ferry"}
+ else if(!nz&&(fa==="Belfast")!==(tb==="Belfast")){d=fa==="Belfast"?drive(CAIRN,B):drive(A,CAIRN);ferry=3.25;via=" and Cairnryan ferry"}
+ else d=drive(A,B);
+ const traffic=BIG.includes(tb)?.5:0,dh=d.h+ferry+traffic,fk=hav(A,B),fh=1.5+fk/700+.5+1;
+ const m=mode==="auto"?(dh<=7?"drive":"fly"):mode;
+ if(m==="fly")return{mins:Math.round(fh*60),desc:`Fly, ${Math.round(fk)} km, about ${hm(fh)} door to door with check-in and transfers`};
+ return{mins:Math.round(dh*60),desc:`Drive${via}, ${Math.round(d.km)} km, about ${hm(dh)} with breaks${traffic?" and city traffic":""}`}}
+function itin(){
+ const R=calc(),out=[],fd=d=>d?d.toLocaleDateString("en-GB",{weekday:"short",day:"numeric",month:"short"}):"Date to add";
+ let pc=S.home||"",pd=null,pcur=null;
+ S.shows.forEach((s,i)=>{
+  const d=parseD(s.date),L=leg(pc,s.city,s.mode,s.travelH),load=tmin(s.loadIn)??960,warn=[];
+  const gap=pd&&d?Math.round((d-pd)/864e5)-1:(i===0?1:0);
+  let td=null,sd=null;
+  if(L&&L.mins!=null){
+   if(gap>=1&&L.mins>300)td={dep:600,arr:Math.ceil((600+L.mins)/5)*5};
+   else{const dep=Math.floor((load-L.mins-30)/15)*15;sd={dep,arr:Math.ceil((dep+L.mins)/5)*5};
+    if(dep<360)warn.push(gap>=1?"Very early start. Travelling the day before would be easier.":"Very early start with no day off before. Consider flying or a later load-in.");
+    if(pcur!=null&&gap===0&&dep+1440-pcur<540)warn.push(`Only ${hm((dep+1440-pcur)/60)} between last night's curfew and leaving.`)}}
+  if(L&&L.mins==null)warn.push(`Travel time from ${pc} is unknown. Add your hours under Show days.`);
+  if(pd&&d&&d<=pd)warn.push("This date is not after the previous show. Check the order on the Shows tab.");
+  if(pd&&d&&gap>0){const k=gap-(td?1:0);if(k>0){const a=new Date(pd);a.setDate(a.getDate()+1);const b=new Date(a);b.setDate(b.getDate()+k-1);out.push({kind:"off",head:k===1?fd(a):`${fd(a)} to ${fd(b)}`,sub:k===1?"Day off":`${k} days off`,lines:[],notes:[],warn:[]})}}
+  if(td){const t=d?new Date(d.getTime()-864e5):null;out.push({kind:"travel",head:fd(t),sub:`Travel day, ${pc} to ${s.city}`,lines:[{m:td.dep,t:ft(td.dep),txt:`Leave ${pc}`,d:L.desc},{m:td.arr,t:ft(td.arr),txt:`Arrive ${s.city}`+(td.arr>=1440?" (after midnight)":"")}],notes:[],warn:[]})}
+  const lines=[];
+  if(sd){lines.push({m:sd.dep,t:ft(sd.dep),txt:`Leave ${pc}`+(sd.dep<0?" (the night before)":""),d:L.desc,w:warn.length>0});lines.push({m:sd.arr,t:ft(sd.arr),txt:`Arrive ${s.city}`})}
+  lines.push({m:load,t:ft(load),txt:`Load in${s.venue?" at "+s.venue:""}`});
+  for(const [k,lab] of [["sound","Soundcheck"],["doors","Doors open"],["set",`Set, ${n(s.setLen)} minutes`],["curfew","Curfew"]]){let v=tmin(s[k]);if(v==null)continue;if(v<load-120)v+=1440;lines.push({m:v,t:ft(v),txt:lab})}
+  lines.sort((a,b)=>a.m-b.m);
+  const stay=R.tier[0]==="friends"?"Staying with friends":`${R.tier[1]} accommodation, ${R.rooms} room${R.rooms===1?"":"s"}`;
+  out.push({kind:"show",head:fd(d),sub:`${s.city||"City to add"}${s.venue?", "+s.venue:""}`,lines,warn,notes:[`${stay} in ${s.city||"town"} for ${n(s.nights)} night${n(s.nights)===1?"":"s"}`]});
+  pc=s.city;pd=d;pcur=tmin(s.curfew);if(pcur!=null&&pcur<load)pcur+=1440;
+ });
+ return out}
+function itinText(D){return[[S.artist,S.tourName].filter(Boolean).join(": ")||"Tour itinerary","",...D.flatMap(x=>[`${x.head.toUpperCase()}  ${x.sub}`,...x.warn.map(w=>"! "+w),...x.lines.map(l=>`${l.t}  ${l.txt}${l.d?" ("+l.d+")":""}`),...x.notes,""])].join("\n")}
+function renderItin(){
+ S.shows.forEach((s,i)=>{const a=$("tl"+i),b=$("td"+i);if(a)a.textContent=s.city||`Show ${i+1}`;if(b)b.textContent=dayName(s.date)});
+ $("itin").innerHTML=itin().map(x=>`<div class="day ${x.kind}"><div class="dh"><b>${esc(x.head)}</b><span>${esc(x.sub)}</span></div>${x.warn.map(w=>`<p class="warn">${esc(w)}</p>`).join("")}${x.lines.length?`<ol>${x.lines.map(l=>`<li${l.w?' class="w"':""}><time>${esc(l.t)}</time><span>${esc(l.txt)}${l.d?`<small>${esc(l.d)}</small>`:""}</span></li>`).join("")}</ol>`:""}${x.notes.map(t=>`<p class="dn">${esc(t)}</p>`).join("")}</div>`).join("")||'<p class="hint">Add shows to see the itinerary.</p>'}
+function update(){
+ const R=calc(),rate=n(S.rate),main=n(S.p1),pr=R.profit(main,rate),be=R.be(rate);
+ $("rateOut").textContent=rate+"% sold";
+ $("fTotal").textContent=money(R.total);
+ $("fTotalSub").textContent=`${R.shows} show${R.shows===1?"":"s"}, ${R.people} people, ${R.days} paid days`;
+ $("fBe").textContent=isFinite(be)?money(be):"–";
+ $("fBeLab").textContent=`Break-even ticket at ${rate}% sold`;
+ $("fBeSub").textContent=`${Math.round(R.cap*rate/100)} of ${R.cap} tickets across the tour`;
+ $("fProfLab").textContent=`At ${money(main)} a ticket`;
+ $("fProf").textContent=(pr<0?"−":"+")+money(Math.abs(pr));
+ $("fProf").className="big "+(pr<0?"neg":"pos");
+ $("fProfSub").textContent=pr<0?"Loss for the tour":"Profit for the tour";
+ const mx=Math.max(...Object.values(R.c),1);
+ $("costHint").textContent=`${R.rooms} room${R.rooms===1?"":"s"} a night, ${R.nights} night${R.nights===1?"":"s"}, ${R.tier[1].toLowerCase()} stays.`;
+ $("bars").innerHTML=Object.entries(R.c).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`<div><span>${k}${k==="Contingency"?` (${n(S.cont)}%)`:""}</span><i style="width:${(v/mx*100).toFixed(1)}%"></i><b>${money(v)}</b></div>`).join("")+`<div class="tot"><span>Total</span><span></span><b>${money(R.total)}</b></div>`;
+ const P=[n(S.p0),n(S.p1),n(S.p2)];
+ $("scen").innerHTML=`<thead><tr><th>Sold</th><th>Tickets</th>${P.map(p=>`<th>${money(p)}</th>`).join("")}<th>Break-even</th></tr></thead><tbody>`+
+  [...new Set([...RATES,rate])].sort((a,b)=>a-b).map(r=>`<tr${r===rate?' style="font-weight:700"':""}><td>${r}%</td><td>${Math.round(R.cap*r/100)}</td>${P.map(p=>{const v=R.profit(p,r);return`<td class="${v<0?"n":"p"}">${v<0?"−":"+"}${money(Math.abs(v))}</td>`}).join("")}<td>${isFinite(R.be(r))?money(R.be(r)):"–"}</td></tr>`).join("")+"</tbody>";
+ const first=S.shows.map(s=>parseD(s.date)).filter(Boolean).sort((a,b)=>a-b),f=d=>d.toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"});
+ const att=Math.round(R.cap*rate/100),tix=att*main*R.keep,mer=att*n(S.merch),pad=(k,v)=>k.padEnd(38,".")+" "+money(v).padStart(10);
+ $("funder").textContent=[...(S.artist||S.tourName?[[S.artist,S.tourName].filter(Boolean).join(": ")]:[]),`TOUR BUDGET: ${S.country==="NZ"?"New Zealand":"UK"} tour, ${R.shows} shows${first.length?`, ${f(first[0])} to ${f(first[first.length-1])}`:""}`,
+  `Cities: ${S.shows.map(s=>s.city).filter(Boolean).join(", ")}`,"","EXPENDITURE",
+  ...Object.entries(R.c).map(([k,v])=>pad(k+(k==="Contingency"?` (${n(S.cont)}%)`:""),v)),pad("Total expenditure",R.total),"",
+  `INCOME (${rate}% of ${R.cap} capacity, ${money(main)} tickets)`,pad(`Ticket sales, net of ${n(S.share)}% fees`,tix),pad("Merchandise profit",mer),pad("Total income",tix+mer),"",
+  pad(tix+mer-R.total<0?"Shortfall to fund":"Surplus",Math.abs(tix+mer-R.total)),"",
+  "ASSUMPTIONS",`Team of ${R.people} paid for ${R.days} days; per diem ${money(n(S.perDiem))} per person per day.`,
+  `${R.tier[1]} accommodation, ${R.rooms} rooms a night, ${R.nights} nights, priced by city and season.`,
+  `Contingency of ${n(S.cont)}% covers unexpected costs.`].join("\n");
+ $("stayT").innerHTML=`<thead><tr><th>City</th><th>Nights</th><th>${R.tier[0]==="friends"?"Gift a night":"Per room a night"}</th><th>Cost</th></tr></thead><tbody>`+R.rows.map(r=>`<tr><td>${esc(r[0]||"No city")}<br><small style="color:var(--soft)">${esc(dayName(r[1]))}</small></td><td>${r[2]}</td><td>${money(r[3])}</td><td>${money(r[4])}</td></tr>`).join("")+`<tr style="font-weight:700"><td>Total, ${R.rooms} room${R.rooms===1?"":"s"}</td><td>${R.nights}</td><td></td><td>${money(R.c["Accommodation"])}</td></tr></tbody>`;
+ $("crewSum").textContent=`${R.people} people for ${R.days} days: ${money(R.c["Team fees"])} in fees and ${money(R.c["Per diems"])} in per diems.`;
+ renderItin();save();draw()}
+function bindRows(id,arr,after){
+ $(id).addEventListener("input",e=>{const el=e.target,row=el.closest("[data-i]");if(!row||!el.dataset.k)return;const o=S[arr][+row.dataset.i];o[el.dataset.k]=el.type==="number"?n(el.value):el.dataset.k==="date"?(toIso(el.value)??(el.value.trim()?o.date:"")):el.value;
+  if(after)after(o,el,row);update()});
+ $(id).addEventListener("click",e=>{const b=e.target.closest("[data-del]");if(!b)return;S[arr].splice(+b.dataset.del,1);arr==="shows"?(renderShows(),renderTimes()):renderTeam();update()})}
+bindRows("showList","shows",(o,el,row)=>{
+ if(el.dataset.k==="venue"){const v=VEN[S.country].find(v=>v[0].toLowerCase()===el.value.trim().toLowerCase());
+  if(v){o.cap=v[2];row.querySelector('[data-k=cap]').value=v[2];if(!o.city){o.city=v[1];row.querySelector('[data-k=city]').value=v[1]}}}
+ if(el.dataset.k==="date"){const ok=!el.value.trim()||toIso(el.value);el.setAttribute("aria-invalid",!ok);row.querySelector(".day").textContent=ok?dayName(o.date):"Enter the date as DD/MM/YYYY"}});
+{const box=$("showList");let drag=null;
+ const finish=()=>{if(!drag)return;const order=[...box.querySelectorAll(".show")].map(r=>+r.dataset.i);S.shows=order.map(i=>S.shows[i]);const at=order.indexOf(drag.i);drag=null;renderShows();renderTimes();update();box.querySelectorAll(".grip")[at]?.focus({preventScroll:true})};
+ box.addEventListener("pointerdown",e=>{const g=e.target.closest("[data-grip]");if(!g||e.button>0)return;e.preventDefault();const row=g.closest(".show");drag={row,i:+row.dataset.i,id:e.pointerId};try{g.setPointerCapture(e.pointerId)}catch(x){}row.classList.add("drag")});
+ box.addEventListener("pointermove",e=>{if(!drag||e.pointerId!==drag.id)return;
+  if(e.clientY<70)scrollBy(0,-12);else if(e.clientY>innerHeight-50)scrollBy(0,12);
+  const others=[...box.querySelectorAll(".show")].filter(r=>r!==drag.row);
+  const nxt=others.find(r=>{const b=r.getBoundingClientRect();return e.clientY<b.top+b.height/2});
+  if(nxt){if(drag.row.nextElementSibling!==nxt)box.insertBefore(drag.row,nxt)}else if(box.lastElementChild!==drag.row)box.appendChild(drag.row)});
+ box.addEventListener("pointerup",finish);box.addEventListener("pointercancel",finish);
+ box.addEventListener("keydown",e=>{const g=e.target.closest("[data-grip]");if(!g||(e.key!=="ArrowUp"&&e.key!=="ArrowDown"))return;e.preventDefault();const i=+g.dataset.grip,j=i+(e.key==="ArrowUp"?-1:1);if(j<0||j>=S.shows.length)return;[S.shows[i],S.shows[j]]=[S.shows[j],S.shows[i]];renderShows();renderTimes();update();box.querySelectorAll(".grip")[j].focus()});
+}
+bindRows("team","team");
+bindRows("timeList","shows");
+for(const f of FIELDS)$(fid(f)).addEventListener("input",()=>{S[f]=TEXTF.includes(f)?$(fid(f)).value:n($(fid(f)).value);if(f==="country")renderLists();update()});
+$("tiers").addEventListener("click",e=>{const b=e.target.closest("[data-t]");if(!b)return;S.tier=b.dataset.t;renderLists();update()});
+$("addShow").addEventListener("click",()=>{const last=S.shows[S.shows.length-1];let date="";const d=last&&parseD(last.date);
+ if(d){d.setDate(d.getDate()+1);date=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`}
+ S.shows.push(Object.assign({},SD,{city:"",date,venue:"",cap:200,hire:400,nights:1}));renderShows();renderTimes();update();$("sc"+(S.shows.length-1)).focus()});
+$("addMem").addEventListener("click",()=>{S.team.push({role:"",n:1,fee:200});renderTeam();update();$("tr"+(S.team.length-1)).focus()});
+$("reset").addEventListener("click",()=>{S=structuredClone(SAMPLE);norm();fillFields();renderLists();renderShows();renderTimes();renderTeam();update()});
+$("copy").addEventListener("click",async()=>{try{await navigator.clipboard.writeText($("funder").textContent);$("copied").textContent="Copied"}catch(e){$("copied").textContent="Select the text above to copy it"}});
+fillFields();renderLists();renderShows();renderTimes();renderTeam();update();
+const TABS=["shows","tickets","crew","stay","gear","itin","budget"];
+function show(t,focus){if(!TABS.includes(t))t="shows";for(const k of TABS){const on=k===t;$("t-"+k).setAttribute("aria-selected",on);$("t-"+k).tabIndex=on?0:-1;$(k+"-tab").hidden=!on}if(focus)$("t-"+t).focus();{const tb=$("t-"+t),bar=tb.parentElement;if(tb.offsetLeft<bar.scrollLeft||tb.offsetLeft+tb.offsetWidth>bar.scrollLeft+bar.clientWidth)bar.scrollLeft=tb.offsetLeft-16}if(location.hash.slice(1)!==t)history.replaceState(null,"","#"+t)}
+document.querySelector(".tabs").addEventListener("click",e=>{const b=e.target.closest("[role=tab]");if(b)show(b.id.slice(2))});
+document.querySelector(".tabs").addEventListener("keydown",e=>{if(e.key!=="ArrowRight"&&e.key!=="ArrowLeft")return;const i=TABS.indexOf(document.activeElement.id.slice(2));if(i<0)return;show(TABS[(i+(e.key==="ArrowRight"?1:TABS.length-1))%TABS.length],true)});
+document.addEventListener("click",e=>{const b=e.target.closest(".next");if(!b)return;show(b.dataset.to);document.querySelector(".tabbar").scrollIntoView({block:"start"})});
+addEventListener("hashchange",()=>show(location.hash.slice(1)));
+show(location.hash.slice(1));
+const ro=new ResizeObserver(draw);ro.observe($("chart"));
+
+
+const BL=[29,63,209],PK=[230,38,110],INK=[16,19,31],SOFT=[96,102,124],LN=[223,226,238],PAN=[243,245,252];
+const lat=t=>String(t??"").replace(/−/g,"-").normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/[^\x20-\x7e\xa0-\xff…]/g,"");
+const m=v=>lat(money(v));
+const sm=v=>(v<0?"-":"+")+m(Math.abs(v));
+function build(){
+ const R=calc(),rate=n(S.rate),main=n(S.p1),P=[n(S.p0),n(S.p1),n(S.p2)];
+ const {jsPDF}=window.jspdf,d=new jsPDF({unit:"mm",format:"a4"}),W=210,M=16,X2=W-M;
+ let y=0;
+ const col=c=>d.setTextColor(...c),font=(sz,b)=>{d.setFont("helvetica",b?"bold":"normal");d.setFontSize(sz)};
+ const fit=(t,w)=>{t=lat(t);if(d.getTextWidth(t)<=w)return t;while(t.length&&d.getTextWidth(t+"…")>w)t=t.slice(0,-1);return t+"…"};
+ const rule=(yy,c=LN)=>{d.setDrawColor(...c);d.setLineWidth(.25);d.line(M,yy,X2,yy)};
+ const need=h=>{if(y+h>278){d.addPage();y=20}};
+ const head=t=>{need(16);font(13,1);col(INK);d.text(lat(t),M,y);y+=3;d.setDrawColor(...BL);d.setLineWidth(.8);d.line(M,y,M+14,y);y+=7};
+ const dates=S.shows.map(s=>parseD(s.date)).filter(Boolean).sort((a,b)=>a-b),fd=x=>x.toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"});
+ // header band
+ d.setFillColor(...BL);d.rect(0,0,W,52,"F");d.setFillColor(...PK);d.rect(0,52,W,1.6,"F");
+ font(9);col([214,222,255]);d.text("TOUR BUDGET",M,14);d.text("Prepared "+new Date().toLocaleDateString("en-GB",{day:"numeric",month:"long",year:"numeric"}),X2,14,{align:"right"});
+ font(24,1);col([255,255,255]);d.text(fit(S.tourName||((S.country==="NZ"?"New Zealand":"UK")+" tour"),W-2*M),M,28);
+ font(11);col([226,232,255]);
+ d.text(fit([S.artist,`${R.shows} show${R.shows===1?"":"s"}`,dates.length?`${fd(dates[0])} to ${fd(dates[dates.length-1])}`:""].filter(Boolean).join("   |   "),W-2*M),M,37);
+ d.text(fit(S.shows.map(s=>s.city).filter(Boolean).join("  >  "),W-2*M),M,44);
+ // key figures
+ y=62;const bw=(W-2*M-8)/3,be=R.be(rate),pr=R.profit(main,rate);
+ [["Total tour cost",m(R.total),`${R.people} people, ${R.days} paid days`,INK],
+  [`Break-even ticket at ${rate}% sold`,isFinite(be)?m(be):"-",`${Math.round(R.cap*rate/100)} of ${R.cap} tickets`,INK],
+  [`Result at ${m(main)} a ticket`,sm(pr),pr<0?"Shortfall to fund":"Surplus for the tour",pr<0?PK:BL]].forEach((f,i)=>{
+  const x=M+i*(bw+4);d.setFillColor(...PAN);d.roundedRect(x,y,bw,27,2,2,"F");
+  font(8.5);col(SOFT);d.text(fit(f[0],bw-8),x+4,y+7);font(19,1);col(f[3]);d.text(f[1],x+4,y+17);font(8.5);col(SOFT);d.text(fit(f[2],bw-8),x+4,y+23)});
+ y+=39;
+ // shows
+ head("Tour schedule");
+ const sc=[[M,"Date"],[M+30,"City"],[M+64,"Venue"],[X2-48,"Capacity","r"],[X2-30,"Nights","r"],[X2,"Venue hire","r"]];
+ const thead=cols=>{font(8.5);col(SOFT);cols.forEach(c=>d.text(c[1],c[0],y,c[2]?{align:"right"}:undefined));y+=2.5;rule(y,[200,204,220]);y+=5};
+ thead(sc);
+ S.shows.forEach(s=>{need(8);font(9.5);col(INK);const dd=parseD(s.date);
+  d.text(dd?lat(dd.toLocaleDateString("en-GB",{weekday:"short"})+" "+fmtD(s.date)):"-",M,y);d.text(fit(s.city||"-",32),M+30,y);d.text(fit(s.venue||"-",X2-48-M-64-14),M+64,y);
+  d.text(String(n(s.cap)),X2-48,y,{align:"right"});d.text(String(n(s.nights)),X2-30,y,{align:"right"});d.text(m(n(s.hire)),X2,y,{align:"right"});y+=3;rule(y);y+=5});
+ font(9.5,1);col(INK);d.text("Total",M,y);d.text(String(R.cap),X2-48,y,{align:"right"});d.text(String(R.nights),X2-30,y,{align:"right"});d.text(m(R.c["Venue hire"]),X2,y,{align:"right"});y+=12;
+ // expenditure
+ head("Expenditure");
+ const ent=Object.entries(R.c).sort((a,b)=>b[1]-a[1]),mx=Math.max(...ent.map(e=>e[1]),1),bx=M+46,bwid=X2-30-bx-6;
+ ent.forEach(([k,v])=>{need(8);font(9.5);col(INK);d.text(lat(k+(k==="Contingency"?` (${n(S.cont)}%)`:"")),M,y);
+  d.setFillColor(...BL);d.rect(bx,y-3,Math.max(.6,bwid*v/mx),3.4,"F");
+  col(SOFT);font(8.5);d.text((R.total?Math.round(v/R.total*100):0)+"%",X2-24,y,{align:"right"});font(9.5);col(INK);d.text(m(v),X2,y,{align:"right"});y+=3;rule(y);y+=5});
+ font(10.5,1);d.text("Total expenditure",M,y);d.text(m(R.total),X2,y,{align:"right"});y+=12;
+ // income
+ need(54);head(`Income at ${rate}% sold, ${m(main)} tickets`);
+ const att=Math.round(R.cap*rate/100),tix=att*main*R.keep,mer=att*n(S.merch);
+ [[`Ticket sales: ${att} tickets, net of ${n(S.share)}% venue and booking fees`,tix],["Merchandise profit",mer]].forEach(r=>{need(8);font(9.5);col(INK);d.text(fit(r[0],130),M,y);d.text(m(r[1]),X2,y,{align:"right"});y+=3;rule(y);y+=5});
+ font(10.5,1);d.text("Total income",M,y);d.text(m(tix+mer),X2,y,{align:"right"});y+=6;
+ need(14);const gap=tix+mer-R.total;d.setFillColor(...(gap<0?[255,232,240]:[228,234,255]));d.roundedRect(M,y,W-2*M,11,1.5,1.5,"F");
+ font(10.5,1);col(gap<0?PK:BL);d.text(gap<0?"Shortfall to fund":"Surplus",M+4,y+7.2);d.text(m(Math.abs(gap)),X2-4,y+7.2,{align:"right"});y+=21;
+ // scenarios
+ head("Profit or loss by tickets sold");
+ const sx=[[M,"Sold"],[M+34,"Tickets","r"],...P.map((p,i)=>[M+70+i*30,"At "+m(p),"r"]),[X2,"Break-even price","r"]];
+ thead(sx);
+ [...new Set([...RATES,rate])].sort((a,b)=>a-b).forEach(r=>{need(8);font(9.5,r===rate);col(INK);d.text(r+"%"+(r===rate?"  expected":""),M,y);d.text(String(Math.round(R.cap*r/100)),M+34,y,{align:"right"});
+  P.forEach((p,i)=>{const v=R.profit(p,r);col(v<0?PK:BL);d.text(sm(v),M+70+i*30,y,{align:"right"})});col(INK);d.text(isFinite(R.be(r))?m(R.be(r)):"-",X2,y,{align:"right"});y+=3;rule(y);y+=5});
+ y+=6;
+ // assumptions
+ head("Assumptions");
+ font(9.5);col(INK);
+ [`Team of ${R.people} paid for ${R.days} days (${R.shows} show days plus ${n(S.travelDays)} travel days), per diem ${m(n(S.perDiem))} per person per day.`,
+  ...S.team.map(t=>`${lat(t.role||"Crew")}: ${n(t.n)} at ${m(n(t.fee))} a day.`),
+  R.tier[0]==="friends"?`Staying with friends, with a ${m(n(S.gift))} thank-you gift per night.`:`${R.tier[1]} accommodation, ${R.rooms} room${R.rooms===1?"":"s"} a night for ${R.nights} nights, priced by city and season.`,
+  `Travel: van ${m(n(S.van))} a day, fuel and tolls ${m(n(S.fuel))}, flights and ferries ${m(n(S.flights))}.`,
+  `Contingency of ${n(S.cont)}% covers unexpected costs. Accommodation rates and venue capacities are estimates.`].forEach(t=>{const L=d.splitTextToSize(lat(t),W-2*M-5);need(L.length*4.6+2);d.setFillColor(...BL);d.circle(M+1,y-1.2,.7,"F");d.text(L,M+5,y);y+=L.length*4.6+1.6});
+ const pages=d.getNumberOfPages();
+ for(let i=1;i<=pages;i++){d.setPage(i);font(8);col(SOFT);d.text(fit([S.artist,S.tourName].filter(Boolean).join(" - ")||"Tour budget",120),M,290);d.text(`Page ${i} of ${pages}`,X2,290,{align:"right"})}
+ return d.output("arraybuffer")}
+function buildItin(){
+ const D=itin(),{jsPDF}=window.jspdf,d=new jsPDF({unit:"mm",format:"a4"}),W=210,M=16,X2=W-M,TX=M+20;
+ let y=0;
+ const col=c=>d.setTextColor(...c),font=(sz,b)=>{d.setFont("helvetica",b?"bold":"normal");d.setFontSize(sz)};
+ const fit=(t,w)=>{t=lat(t);if(d.getTextWidth(t)<=w)return t;while(t.length&&d.getTextWidth(t+"\u2026")>w)t=t.slice(0,-1);return t+"\u2026"};
+ const dates=S.shows.map(s=>parseD(s.date)).filter(Boolean).sort((a,b)=>a-b),fd=x=>x.toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"});
+ d.setFillColor(...BL);d.rect(0,0,W,52,"F");d.setFillColor(...PK);d.rect(0,52,W,1.6,"F");
+ font(9);col([214,222,255]);d.text("TOUR ITINERARY",M,14);d.text("Prepared "+new Date().toLocaleDateString("en-GB",{day:"numeric",month:"long",year:"numeric"}),X2,14,{align:"right"});
+ font(24,1);col([255,255,255]);d.text(fit(S.tourName||"Tour itinerary",W-2*M),M,28);
+ font(11);col([226,232,255]);d.text(fit([S.artist,`${S.shows.length} show${S.shows.length===1?"":"s"}`,dates.length?`${fd(dates[0])} to ${fd(dates[dates.length-1])}`:""].filter(Boolean).join("   |   "),W-2*M),M,37);
+ d.text(fit([S.home,...S.shows.map(s=>s.city)].filter(Boolean).filter((c,i,a)=>i===0||c!==a[i-1]).join("  >  "),W-2*M),M,44);
+ y=66;
+ for(const x of D){
+  const body=x.lines.reduce((a,l)=>a+(l.d?9.5:6),0)+x.warn.length*5+x.notes.length*5;
+  if(y+12+Math.min(body,60)>280){d.addPage();y=20}
+  d.setDrawColor(...(x.kind==="off"?LN:INK));d.setLineWidth(x.kind==="off"?.25:.6);d.line(M,y,X2,y);y+=6.5;
+  font(x.kind==="off"?10.5:12,1);col(x.kind==="off"?SOFT:BL);d.text(lat(x.head),M,y);
+  font(x.kind==="off"?10:11,x.kind!=="off");col(x.kind==="off"?SOFT:INK);d.text(fit(x.sub,X2-M-48),X2,y,{align:"right"});y+=6;
+  for(const w of x.warn){const L=d.splitTextToSize(lat("! "+w),W-2*M);font(9.5,1);col(PK);d.text(L,M,y);y+=L.length*4.6}
+  for(const l of x.lines){if(y>282){d.addPage();y=20}
+   font(10.5,1);col(l.w?PK:INK);d.text(lat(l.t),M,y);font(10.5);col(INK);d.text(fit(l.txt,X2-TX),TX,y);y+=5;
+   if(l.d){const L=d.splitTextToSize(lat(l.d),X2-TX);font(9);col(SOFT);d.text(L,TX,y-.6);y+=L.length*4.2}
+   y+=1}
+  for(const t of x.notes){font(9);col(SOFT);d.text(fit(t,X2-TX),TX,y);y+=5}
+  y+=4}
+ font(8.5);col(SOFT);const fin=d.splitTextToSize("Travel times are estimates from distance, with breaks, ferries and city traffic allowed for. Check routes, ferry and flight times before you book.",W-2*M);if(y+10>285){d.addPage();y=20}d.text(fin,M,y+2);
+ const pages=d.getNumberOfPages();
+ for(let i=1;i<=pages;i++){d.setPage(i);font(8);col(SOFT);d.text(fit([S.artist,S.tourName].filter(Boolean).join(" - ")||"Tour itinerary",120),M,290);d.text(`Page ${i} of ${pages}`,X2,290,{align:"right"})}
+ return d.output("arraybuffer")}
+let dl=null;
+const btn=$("pdf"),note=$("pdfNote"),btn2=$("pdfItin"),note2=$("itinNote");
+async function init(){try{dl=window.claude?.use?await window.claude.use("downloads"):null}catch(e){dl=null}
+ if(dl){btn.hidden=false;btn2.hidden=false;note.textContent="";note2.textContent=""}else{note.textContent=note2.textContent="PDF download works when this page is opened in Claude."}}
+if(window.claude?.use)init();else addEventListener("load",init);
+async function savePdf(b,nt,fn,suffix){
+ if(!window.jspdf){nt.textContent="Still loading the PDF maker, try again in a moment.";return}
+ nt.textContent="";b.disabled=true;
+ try{const name=(lat([S.artist,S.tourName].filter(Boolean).join(" ")||"Tour").replace(/[^A-Za-z0-9 ._-]/g,"").replace(/\s+/g," ").trim()||"Tour")+" "+suffix+".pdf";
+  await dl.save({filename:name,data:fn()});nt.textContent="Saved"}
+ catch(e){nt.textContent=e&&e.code==="declined"?"":e&&e.code==="rate_limited"?"A save is already open; try again in a moment.":"Couldn't save the PDF here. Try opening the page in a browser on a computer."}
+ finally{b.disabled=false}}
+btn.addEventListener("click",()=>savePdf(btn,note,build,"budget"));
+btn2.addEventListener("click",()=>savePdf(btn2,note2,buildItin,"itinerary"));
+$("copyItin").addEventListener("click",async()=>{try{await navigator.clipboard.writeText(itinText(itin()));note2.textContent="Copied"}catch(e){note2.textContent="Couldn't copy here"}});
+}
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" defer></script>
+</body>
+</html>
