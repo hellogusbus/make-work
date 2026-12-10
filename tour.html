@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Make Work Tour</title>
-<meta name="claude:search" content="Make Work Tour, a free tour budget calculator for independent musicians. Work through tabs for shows, tickets, crew, accommodation and gear, build a day-by-day tour itinerary with estimated drive and flight times, then see the budget tab and download the budget or itinerary as a PDF to see total tour cost, break-even ticket price and profit at different sell-through levels, plus a funder-ready budget to copy. Swiss, minimal Make Work styling: a signal red band with black and paper corner brackets around the Tour name.">
+<meta name="claude:search" content="Make Work Tour, a free tour budget calculator for independent musicians. Work through tabs for shows, tickets, crew, accommodation and gear, build a day-by-day tour itinerary with estimated drive and flight times, then see the budget tab and download the budget or itinerary as a PDF to see total tour cost, break-even ticket price and profit at different sell-through levels, plus a funder-ready budget to copy. Swiss, minimal Make Work styling: a red top bar, the Tour name in black and red corner brackets, and live figures and a chart on white.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -21,10 +21,11 @@
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Inter Tight",Helvetica,Arial,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
 .band{padding-block:clamp(24px,3.5vw,52px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
 .wrap{max-width:1240px;margin:0 auto}
-.top{background:var(--red);color:var(--ink);padding-top:20px}
+.topbar{background:var(--red);color:var(--ink);padding:14px max(5vw,16px)}
+.top{background:var(--card);color:var(--ink);border-bottom:1px solid var(--line)}
 h1,h2,.big{font-family:"Inter Tight",Helvetica,Arial,sans-serif;font-weight:700;letter-spacing:-.04em;line-height:1}
 h2{font-size:28px;margin:0 0 6px;border-top:3px solid var(--ink);padding-top:14px;letter-spacing:-.03em}
-.brand{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px;margin-bottom:clamp(28px,4vw,48px)}
+.brand{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px}
 .mw{display:flex;align-items:center;gap:10px;font-size:22px;font-weight:700;letter-spacing:-.04em;min-height:44px}
 a.mw{color:var(--ink);text-decoration:none}a.mw:hover span{text-decoration:underline;text-underline-offset:4px}
 .mw svg{width:32px;height:32px;flex:none}
@@ -34,21 +35,22 @@ a.mw{color:var(--ink);text-decoration:none}a.mw:hover span{text-decoration:under
 .frame::before{left:0;top:0;width:44%;height:58%;border-top:var(--w) solid var(--ink);border-left:var(--w) solid var(--ink)}
 .frame::after{right:0;bottom:0;width:44%;height:58%;border-bottom:var(--w) solid var(--c);border-right:var(--w) solid var(--c)}
 .lockup{display:flex;flex-wrap:wrap;align-items:flex-end;gap:16px clamp(24px,4vw,56px)}
-.lockup .frame{--w:clamp(7px,.9vw,11px);--c:var(--paper);padding:clamp(18px,2.6vw,30px) clamp(24px,3.4vw,40px)}
+.lockup .frame{--w:clamp(7px,.9vw,11px);--c:var(--red);padding:clamp(18px,2.6vw,30px) clamp(24px,3.4vw,40px)}
 h1{margin:0;font-size:clamp(52px,7.4vw,96px);letter-spacing:-.05em;line-height:.95}
-.sub{margin:0;color:#fff;max-width:40ch;font-size:clamp(17px,1.6vw,20px);line-height:1.45;padding-bottom:6px}
+.sub{margin:0;color:var(--body);max-width:40ch;font-size:clamp(17px,1.6vw,20px);line-height:1.45;padding-bottom:6px}
 .hgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);gap:28px 40px;margin-top:clamp(28px,4vw,44px);align-items:stretch}
 .figs{display:grid;gap:18px;align-content:start}
 .fg{border-top:2px solid var(--ink);padding-top:10px}
-.fg span{display:block;font-size:14px;font-weight:500}
+.fg span{display:block;font-size:14px;font-weight:500;color:var(--soft)}
 .big{font-size:clamp(40px,5vw,62px);white-space:nowrap;letter-spacing:-.045em}
-.fg small{display:block;font-size:14px}
-.neg{color:#fff}.pos{color:var(--ink)}
+.fg small{display:block;font-size:14px;color:var(--soft)}
+.neg{color:var(--red)}.pos{color:var(--ink)}
 .fig{position:relative;min-height:340px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
-.fig text{font:500 13px "Inter Tight",Helvetica,Arial,sans-serif;fill:var(--ink);paint-order:stroke;stroke:var(--red);stroke-width:4px}
-.rate{display:flex;align-items:center;gap:12px;margin-top:10px;font-size:14px;font-weight:500;flex-wrap:wrap}
+.fig text{font:500 13px "Inter Tight",Helvetica,Arial,sans-serif;fill:var(--soft);paint-order:stroke;stroke:var(--card);stroke-width:4px}
+.rate{display:flex;align-items:center;gap:12px;margin-top:10px;font-size:14px;font-weight:500;flex-wrap:wrap;color:var(--soft)}
+.rate b{color:var(--ink)}
 .rate b{font-size:16px;white-space:nowrap}
-input[type=range]{accent-color:var(--ink);flex:1;min-width:160px;height:44px}
+input[type=range]{accent-color:var(--red);flex:1;min-width:160px;height:44px}
 .cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:40px}
 section{margin-bottom:36px}
 .hint{color:var(--soft);font-size:15px;margin:0 0 12px}
@@ -126,9 +128,9 @@ pre{white-space:pre-wrap;font:14px/1.5 ui-monospace,Menlo,monospace;margin:0;ove
 </style>
 </head>
 <body>
+<div class="topbar"><div class="wrap brand"><a class="mw" href="index.html" aria-label="Make Work home"><svg viewBox="0 0 100 100" aria-hidden="true"><polyline points="62,18 18,18 18,62" fill="none" stroke="#111111" stroke-width="14"/><polyline points="38,82 82,82 82,38" fill="none" stroke="#F4F2EE" stroke-width="14"/></svg><span>Make Work</span></a><small>Free tools for artists and creators</small></div></div>
 <header class="band top">
 <div class="wrap">
-<div class="brand"><a class="mw" href="index.html" aria-label="Make Work home"><svg viewBox="0 0 100 100" aria-hidden="true"><polyline points="62,18 18,18 18,62" fill="none" stroke="#111111" stroke-width="14"/><polyline points="38,82 82,82 82,38" fill="none" stroke="#F4F2EE" stroke-width="14"/></svg><span>Make Work</span></a><small>Free tools for artists and creators</small></div>
 <div class="lockup"><div class="frame"><h1>Tour</h1></div><p class="sub">Budget a tour show by show, find your break-even ticket price, and export a funder-ready budget and a day-by-day itinerary.</p></div>
 <div class="hgrid">
 <div class="figs sticky">
@@ -354,7 +356,7 @@ const fid=f=>f==="gear"?"gearHire":f;
 function fillFields(){for(const f of FIELDS)$(fid(f)).value=(S[f]===0&&f!=="rate")?"":S[f]}
 function draw(){
  const R=calc(),s=$("chart"),W=s.clientWidth,H=s.clientHeight;if(!W||!H)return;
- const P=[n(S.p0),n(S.p1),n(S.p2)],cols=["#111111","#111111","#FFFFFF"];
+ const P=[n(S.p0),n(S.p1),n(S.p2)],cols=["#2340E8","#E4002B","#FFB000"],tcol=["#2340E8","#E4002B","#9A6500"];
  const narrow=W<520,l=narrow?44:58,r=narrow?54:76,t=14,b=34;
  const hi=Math.max(1,...P.map(p=>R.profit(p,100))),lo=-R.total;
  const x=v=>l+(W-l-r)*v/100,y=v=>t+(H-t-b)*(hi-v)/(hi-lo||1);
@@ -364,10 +366,10 @@ function draw(){
  g+=`<line x1="${x(n(S.rate))}" x2="${x(n(S.rate))}" y1="${t}" y2="${H-b}" stroke="#111111" stroke-dasharray="3 4" opacity=".55"/>`;
  const labs=[];
  P.forEach((p,i)=>{const d=[];for(let v=0;v<=100;v+=2)d.push(`${x(v).toFixed(1)},${y(R.profit(p,v)).toFixed(1)}`);
-  g+=`<path class="ln" d="M${d.join("L")}" fill="none" stroke="${cols[i]}" stroke-width="${i===1?3.5:1.75}"${i===0?' stroke-dasharray="6 5"':""}/>`;
+  g+=`<path class="ln" d="M${d.join("L")}" fill="none" stroke="${cols[i]}" stroke-width="${i===1?3.5:2.5}"/>`;
   const be=R.total/(R.cap*(p*R.keep+n(S.merch)))*100;
-  if(be>0&&be<=100)g+=`<circle cx="${x(be)}" cy="${y(0)}" r="5" fill="${cols[i]}" stroke="var(--red)" stroke-width="2"/>`;
-  labs.push([y(R.profit(p,100)),money(p),cols[i]])});
+  if(be>0&&be<=100)g+=`<circle cx="${x(be)}" cy="${y(0)}" r="5" fill="${cols[i]}" stroke="#FFFFFF" stroke-width="2"/>`;
+  labs.push([y(R.profit(p,100)),money(p),tcol[i]])});
  labs.sort((a,b)=>a[0]-b[0]);for(let i=1;i<labs.length;i++)if(labs[i][0]-labs[i-1][0]<16)labs[i][0]=labs[i-1][0]+16;
  for(const L of labs)g+=`<text x="${W-r+8}" y="${L[0]+4}" style="fill:${L[2]}">${esc(L[1])}</text>`;
  g+=`<text x="${x(2)}" y="${y(0)-8}">Break even</text><text x="${l}" y="${H-b+2}" dy="-6" opacity=".8"></text>`;
