@@ -620,14 +620,23 @@ function buildItin(){
  return d.output("arraybuffer")}
 let dl=null;
 const btn=$("pdf"),note=$("pdfNote"),btn2=$("pdfItin"),note2=$("itinNote");
-async function init(){try{dl=window.claude?.use?await window.claude.use("downloads"):null}catch(e){dl=null}
- if(dl){btn.hidden=false;btn2.hidden=false;note.textContent="";note2.textContent=""}else{note.textContent=note2.textContent="PDF download works when this page is opened in Claude."}}
-if(window.claude?.use)init();else addEventListener("load",init);
+const inClaude=()=>!!(window.claude&&window.claude.use);
+const showBtns=()=>{btn.hidden=false;btn2.hidden=false;note.textContent="";note2.textContent=""};
+async function init(){
+ if(!inClaude()){showBtns();return}
+ try{dl=await window.claude.use("downloads")}catch(e){dl=null}
+ if(dl)showBtns();else{note.textContent=note2.textContent="PDF download isn't available in this view. Open the page in a browser to save PDFs."}}
+if(inClaude())init();else addEventListener("load",init);
+function browserSave(name,buf){
+ const url=URL.createObjectURL(new Blob([buf],{type:"application/pdf"}));
+ const a=document.createElement("a");a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();
+ setTimeout(()=>URL.revokeObjectURL(url),10000)}
 async function savePdf(b,nt,fn,suffix){
  if(!window.jspdf){nt.textContent="Still loading the PDF maker, try again in a moment.";return}
  nt.textContent="";b.disabled=true;
  try{const name=(lat([S.artist,S.tourName].filter(Boolean).join(" ")||"Tour").replace(/[^A-Za-z0-9 ._-]/g,"").replace(/\s+/g," ").trim()||"Tour")+" "+suffix+".pdf";
-  await dl.save({filename:name,data:fn()});nt.textContent="Saved"}
+  if(dl){await dl.save({filename:name,data:fn()});nt.textContent="Saved"}
+  else{browserSave(name,fn());nt.textContent="Downloaded"}}
  catch(e){nt.textContent=e&&e.code==="declined"?"":e&&e.code==="rate_limited"?"A save is already open; try again in a moment.":"Couldn't save the PDF here. Try opening the page in a browser on a computer."}
  finally{b.disabled=false}}
 btn.addEventListener("click",()=>savePdf(btn,note,build,"budget"));
