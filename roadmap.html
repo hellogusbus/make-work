@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Make Work Roadmap</title>
-<meta name="claude:search" content="The roadmap page for Make Work, a free digital toolkit for the business of creative practice. It says the project is in development and seeking funding, sets out what is live now and where the tools are heading, lists the project's goals, and has a get-involved form. Swiss, minimal design with a red hero, corner-bracket frames and a black footer.">
+<meta name="claude:search" content="The roadmap page for Make Work, a free digital toolkit for the business of creative practice. It says the project is in development and seeking funding, sets out what is live now and where the tools are heading, lists the project's goals, and has a get-involved section with ways to help and an email contact. Swiss, minimal design with a red hero, corner-bracket frames and a black footer.">
 <meta name="description" content="Make Work is in development and seeking funding. See what's live, where the toolkit is heading, and how to get involved.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='20' fill='%23E4002B'/%3E%3Cpolyline points='58,24 24,24 24,58' fill='none' stroke='%23111' stroke-width='14'/%3E%3Cpolyline points='42,76 76,76 76,42' fill='none' stroke='%23F4F2EE' stroke-width='14'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -93,20 +93,13 @@ h3{margin:0;font-size:24px;line-height:1.15;font-weight:700;letter-spacing:-.02e
 .involve h2{color:var(--white);font-size:clamp(34px,4.6vw,56px);line-height:1.02;letter-spacing:-.04em}
 .involve .side p{margin:20px 0 0;font-size:clamp(17px,1.5vw,19px);line-height:1.6;color:#D9D6CF;max-width:46ch}
 .involve .side a{color:var(--white);font-weight:600;text-underline-offset:4px;white-space:nowrap}
-form{background:var(--white);color:var(--ink);padding:clamp(24px,3vw,36px);display:grid;gap:18px}
-.f label,.f legend{display:block;font-size:15px;font-weight:600;margin-bottom:6px;padding:0}
-.f input[type=text],.f input[type=email],.f select,.f textarea{width:100%;font:16px 'Inter Tight',Helvetica,Arial,sans-serif;color:var(--ink);background:var(--white);border:1.5px solid var(--line);border-radius:0;padding:11px 12px;min-height:48px}
-.f textarea{min-height:96px;resize:vertical}
-.f input:focus,.f select:focus,.f textarea:focus{border-color:var(--ink)}
-fieldset{border:0;margin:0;padding:0}
-.checks{display:grid;gap:4px}
-.checks label{display:flex;align-items:center;gap:12px;font-weight:500;min-height:44px;margin:0;cursor:pointer}
-.checks input{width:22px;height:22px;accent-color:var(--red);flex:none;margin:0}
-.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px}
-.msg{font-size:15px;color:var(--body);margin:0;min-height:1.5em}
-.msg.err{color:var(--red);font-weight:600}
+.ways{display:grid;gap:0;border-top:1px solid #3a3a3a}
+.way{padding-block:22px;border-bottom:1px solid #3a3a3a}
+.way h3{color:var(--white);font-size:22px}
+.way p{margin:8px 0 0;font-size:16px;line-height:1.55;color:#D9D6CF;max-width:52ch}
+.btn-red{background:var(--red);border-color:var(--red);color:var(--white);margin-top:28px;justify-self:start;white-space:normal;text-align:center}
+.btn-red:hover{background:#c40025;border-color:#c40025}
 @media(max-width:860px){.involve .wrap{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:520px){.two{grid-template-columns:minmax(0,1fr)}}
 
 /* footer */
 .foot{background:var(--ink);color:var(--paper);border-top:1px solid #2a2a2a}
@@ -236,29 +229,14 @@ fieldset{border:0;margin:0;padding:0}
 <span class="label">Get involved</span>
 <h2 id="inv-h">Help shape what we build.</h2>
 <p>We're looking for artists and creative practitioners to test new tools and tell us how they work, and for organisations and funders who'd like to help bring Make Work to life.</p>
-<p>Or email <a href="mailto:angus@angelfish.group">angus@angelfish.group</a></p>
+<p>Tell us a little about what you do and how you'd like to be involved.</p>
 </div>
-<!-- This form opens the visitor's email app. To collect sign-ups directly, point it at a form service such as Formspree or Netlify Forms. -->
-<form id="joinForm" class="f" novalidate>
-<div class="two">
-<div><label for="fName">Name</label><input id="fName" name="name" type="text" autocomplete="name" required></div>
-<div><label for="fEmail">Email</label><input id="fEmail" name="email" type="email" autocomplete="email" required></div>
+<div class="ways">
+<div class="way"><h3>Test new tools</h3><p>Try early versions and tell us what works, what's missing and what gets in your way.</p></div>
+<div class="way"><h3>Take part in research</h3><p>Share how you plan, budget and fund your work, so we build for real workflows.</p></div>
+<div class="way"><h3>Partner with or fund Make Work</h3><p>Arts organisations and funders who'd like to help develop and test the toolkit.</p></div>
+<a class="btn btn-red" href="mailto:angus@angelfish.group?subject=Getting%20involved%20with%20Make%20Work">Email angus@angelfish.group</a>
 </div>
-<div><label for="fRole">What do you do?</label>
-<select id="fRole" name="role">
-<option>Musician or band</option><option>Theatre or fringe</option><option>Visual arts or craft</option><option>Dance</option><option>Film and screen</option><option>Writing and publishing</option><option>Festival or event producer</option><option>Arts organisation or funder</option><option>Something else</option>
-</select></div>
-<fieldset><legend>How would you like to be involved?</legend>
-<div class="checks">
-<label><input type="checkbox" name="help" value="Test new tools" checked> Test new tools</label>
-<label><input type="checkbox" name="help" value="Take part in research"> Take part in research</label>
-<label><input type="checkbox" name="help" value="Partner with or fund Make Work"> Partner with or fund Make Work</label>
-</div>
-</fieldset>
-<div><label for="fMsg">Anything you'd like to tell us? <span style="font-weight:400;color:var(--muted)">(optional)</span></label><textarea id="fMsg" name="message"></textarea></div>
-<div><button class="btn btn-dark" type="submit">Send</button></div>
-<p class="msg" id="formMsg" aria-live="polite"></p>
-</form>
 </div>
 </section>
 </main>
@@ -272,20 +250,5 @@ fieldset{border:0;margin:0;padding:0}
 <small>Free tools for artists and creators. © 2026</small>
 </div>
 </footer>
-
-<script>
-{
-const f=document.getElementById("joinForm"),m=document.getElementById("formMsg");
-f.addEventListener("submit",e=>{
- e.preventDefault();
- const name=f.name.value.trim(),email=f.email.value.trim();
- if(!name||!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){m.className="msg err";m.textContent="Please add your name and a valid email address.";(name?f.email:f.name).focus();return}
- const help=[...f.querySelectorAll('input[name=help]:checked')].map(x=>x.value).join(", ")||"Not specified";
- const body=`Name: ${name}\nEmail: ${email}\nWhat I do: ${f.role.value}\nHow I'd like to be involved: ${help}\n\n${f.message.value.trim()}`;
- location.href="mailto:angus@angelfish.group?subject="+encodeURIComponent("Getting involved with Make Work")+"&body="+encodeURIComponent(body);
- m.className="msg";m.textContent="Your email app should open with this filled in. If it doesn't, email angus@angelfish.group.";
-});
-}
-</script>
 </body>
 </html>
