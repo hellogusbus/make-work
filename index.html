@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Make Work</title>
-<meta name="claude:search" content="A one-page landing site for Make Work, a suite of free tools for artists and creators. A bold red hero with the tagline framed by two corner brackets, a mission statement, cards for the Tour, Record and Money tools, and a black footer. Swiss, minimal, poster-like product homepage.">
+<meta name="claude:search" content="A one-page landing site for Make Work, a suite of free tools for artists and creators. A bold red hero with the tagline framed by two corner brackets, a mission statement, a who-it's-for section covering early-career and experienced creatives, managers and companies, and students and educators, with a note for arts organisations and funders, cards for the Tour, Record and Money tools, links to the roadmap and the Tour budget tool, and a black footer. Swiss, minimal, poster-like product homepage.">
 <meta name="description" content="Make Work: free tools for the business and admin side of creative work. Empowering artists to pursue their art with confidence.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='20' fill='%23E4002B'/%3E%3Cpolyline points='58,24 24,24 24,58' fill='none' stroke='%23111' stroke-width='14'/%3E%3Cpolyline points='42,76 76,76 76,42' fill='none' stroke='%23F4F2EE' stroke-width='14'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -94,11 +94,55 @@ h1{margin:0;font-size:clamp(40px,7.4vw,96px);line-height:.98;font-weight:700;let
 </div>
 <div class="copy">
 <p>Independent artists are expected to be much more than artists. Alongside creating, you're managing finances, marketing, funding, production and logistics.</p>
-<p>Too often, great creative work is held back by the complexity of everything behind the scenes.</p>
+<p>For many artists, the admin and business side can be a real barrier to turning their creative work into a professional practice.</p>
 <div class="frame bridge"><p>Make Work exists to bridge that gap.</p></div>
 <p>We're building practical digital tools that make the business of creative work easier to navigate, helping artists plan with confidence and bring your ideas to life.</p>
 </div>
 </div>
+</section>
+
+<style>
+.who{padding-block:clamp(64px,9vw,104px) 0}
+.who .head{margin-bottom:0}
+.aud{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(24px,3vw,40px);margin-top:40px}
+.aud article{border-top:1px solid var(--ink);padding-top:22px;display:flex;flex-direction:column;gap:12px}
+.aud svg{width:36px;height:36px}
+.aud h3{margin:0;font-size:24px;line-height:1.1;font-weight:700;letter-spacing:-.03em;min-height:2.2em}
+@media(max-width:600px){.aud h3{min-height:0}}
+.aud p{margin:0;font-size:17px;line-height:1.6;color:var(--body);max-width:40ch}
+.orgs{margin:40px 0 0;padding:20px 24px;background:var(--white);font-size:17px;line-height:1.5;display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline}
+.orgs a{font-weight:600;text-underline-offset:4px}
+@media(max-width:1000px){.aud{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.aud{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="who wrap" id="who" aria-labelledby="who-h">
+<div class="head">
+<h2 id="who-h">Who it's for</h2>
+<span>Free for everyone. No account needed.</span>
+</div>
+<div class="aud">
+<article>
+<svg viewBox="0 0 100 100" aria-hidden="true"><polyline points="62,18 18,18 18,62" fill="none" stroke="#111111" stroke-width="12"/><polyline points="38,82 82,82 82,38" fill="none" stroke="#E4002B" stroke-width="12"/></svg>
+<h3>Early-career creatives</h3>
+<p>Plan your first tour, release or project with real numbers, and learn the business side as you go.</p>
+</article>
+<article>
+<svg viewBox="0 0 100 100" aria-hidden="true"><polyline points="62,18 18,18 18,62" fill="none" stroke="#111111" stroke-width="12"/><polyline points="38,82 82,82 82,38" fill="none" stroke="#E4002B" stroke-width="12"/></svg>
+<h3>Experienced creatives</h3>
+<p>A quicker way to budget, plan and produce funder-ready paperwork, without building it from scratch every time.</p>
+</article>
+<article>
+<svg viewBox="0 0 100 100" aria-hidden="true"><polyline points="62,18 18,18 18,62" fill="none" stroke="#111111" stroke-width="12"/><polyline points="38,82 82,82 82,38" fill="none" stroke="#E4002B" stroke-width="12"/></svg>
+<h3>Managers, producers and companies</h3>
+<p>Plan on behalf of artists, bands and companies, and share clear budgets and schedules with everyone involved.</p>
+</article>
+<article>
+<svg viewBox="0 0 100 100" aria-hidden="true"><polyline points="62,18 18,18 18,62" fill="none" stroke="#111111" stroke-width="12"/><polyline points="38,82 82,82 82,38" fill="none" stroke="#E4002B" stroke-width="12"/></svg>
+<h3>Students and educators</h3>
+<p>A free tool to share with senior students, arts courses and mentoring programmes, showing what it really takes to work professionally in the arts.</p>
+</article>
+</div>
+<p class="orgs">Run an arts organisation or fund creative work? <a href="roadmap.html">See where Make Work is heading, and how to get involved →</a></p>
 </section>
 
 <style>
